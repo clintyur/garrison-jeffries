@@ -1,0 +1,2079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>G&J — Admin</title>
+  <link href="https://fonts.googleapis.com/css2?family=Tenor+Sans&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #0a0a0a;
+      --white: #f4f1eb;
+      --border: #e0dbd2;
+      --muted: #888;
+      --sidebar: 220px;
+      --accent: #0a0a0a;
+    }
+
+    body { font-family: 'Tenor Sans', sans-serif; background: #f8f7f4; color: var(--black); font-size: 14px; -webkit-font-smoothing: antialiased; }
+
+    /* ── LOGIN ──────────────────────────────────────────── */
+    #login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--black);
+    }
+
+    .login-box {
+      width: 360px;
+      background: var(--white);
+      border: 3px solid var(--black);
+      padding: 48px 40px;
+    }
+
+    .login-box h1 {
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 32px;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+
+    .login-box p { font-size: 12px; color: var(--muted); margin-bottom: 32px; }
+
+    .login-box input {
+      width: 100%;
+      border: 2px solid var(--black);
+      padding: 12px 14px;
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 14px;
+      background: #fff;
+      outline: none;
+      margin-bottom: 12px;
+    }
+
+    .login-box button {
+      width: 100%;
+      background: var(--black);
+      color: var(--white);
+      border: none;
+      padding: 14px;
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .login-box button:hover { background: #333; }
+    .login-error { color: #c0392b; font-size: 12px; margin-top: 10px; text-align: center; display: none; }
+
+    /* ── ADMIN LAYOUT ───────────────────────────────────── */
+    #admin-panel { display: none; min-height: 100vh; display: none; flex-direction: row; }
+
+    aside {
+      width: var(--sidebar);
+      background: var(--black);
+      color: var(--white);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 10;
+    }
+
+    .sidebar-logo {
+      padding: 24px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 20px;
+      letter-spacing: 0.1em;
+    }
+
+    .sidebar-logo span { display: block; font-family: 'Tenor Sans', sans-serif; font-size: 9px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-top: 2px; }
+
+    .sidebar-nav { flex: 1; padding: 16px 0; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      transition: all 0.15s;
+      border-left: 3px solid transparent;
+    }
+
+    .nav-item:hover { color: var(--white); background: rgba(255,255,255,0.06); }
+    .nav-item.active { color: var(--white); border-left-color: var(--white); background: rgba(255,255,255,0.08); }
+
+    .nav-item svg { width: 16px; height: 16px; opacity: 0.7; }
+
+    .sidebar-footer {
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .btn-logout {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      transition: color 0.15s;
+    }
+
+    .btn-logout:hover { color: var(--white); }
+
+    .sidebar-link {
+      display: block;
+      font-size: 10px;
+      color: rgba(255,255,255,0.3);
+      text-decoration: none;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-top: 10px;
+      transition: color 0.15s;
+    }
+
+    .sidebar-link:hover { color: rgba(255,255,255,0.7); }
+
+    /* ── MAIN CONTENT ───────────────────────────────────── */
+    main {
+      margin-left: var(--sidebar);
+      flex: 1;
+      padding: 0;
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .section-header {
+      padding: 32px 40px 24px;
+      border-bottom: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--white);
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    .section-header h1 {
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 32px;
+      letter-spacing: 0.05em;
+    }
+
+    .section-header p { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+    .section-body { padding: 32px 40px; }
+
+    /* ── BUTTONS ────────────────────────────────────────── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s;
+    }
+
+    .btn-primary { background: var(--black); color: var(--white); }
+    .btn-primary:hover { background: #333; }
+    .btn-secondary { background: transparent; border: 2px solid var(--black); color: var(--black); }
+    .btn-secondary:hover { background: var(--black); color: var(--white); }
+    .btn-danger { background: transparent; border: 2px solid #c0392b; color: #c0392b; }
+    .btn-danger:hover { background: #c0392b; color: #fff; }
+    .btn-sm { padding: 7px 14px; font-size: 10px; }
+
+    /* ── PRODUCT GRID ───────────────────────────────────── */
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+    }
+
+    .product-admin-card {
+      background: #fff;
+      border: 2px solid var(--border);
+      overflow: hidden;
+      transition: border-color 0.15s;
+    }
+
+    .product-admin-card:hover { border-color: var(--black); }
+
+    .product-admin-img {
+      aspect-ratio: 3/4;
+      background: #e8e4db;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .product-admin-img img { width: 100%; height: 100%; object-fit: cover; }
+
+    .product-admin-img-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: rgba(10,10,10,0.25);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .product-admin-body { padding: 14px; }
+
+    .product-admin-name {
+      font-weight: 700;
+      font-size: 13px;
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .product-admin-meta { font-size: 11px; color: var(--muted); margin-bottom: 12px; }
+
+    .product-admin-price {
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 22px;
+      letter-spacing: 0.04em;
+      margin-bottom: 12px;
+    }
+
+    .product-admin-badge {
+      display: inline-block;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      background: var(--black);
+      color: var(--white);
+      margin-bottom: 12px;
+    }
+
+    .product-admin-badge.sold-out { background: #888; }
+
+    .product-admin-actions { display: flex; gap: 8px; }
+
+    /* ── FORM STYLES ────────────────────────────────────── */
+    .form-group { margin-bottom: 20px; }
+
+    .form-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      border: 2px solid var(--border);
+      padding: 10px 12px;
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 14px;
+      background: #fff;
+      outline: none;
+      transition: border-color 0.15s;
+      color: var(--black);
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus { border-color: var(--black); }
+    .form-textarea { resize: vertical; min-height: 90px; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+    .form-hint { font-size: 11px; color: var(--muted); margin-top: 5px; line-height: 1.5; }
+
+    .image-preview {
+      width: 100%;
+      aspect-ratio: 3/4;
+      background: #e8e4db;
+      border: 2px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .image-preview img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .image-preview-label {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .image-preview:hover { border-color: var(--black); }
+
+    /* ── MODAL ──────────────────────────────────────────── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10,10,10,0.55);
+      z-index: 200;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      overflow-y: auto;
+      padding: 40px 24px;
+    }
+
+    .modal-overlay.open { display: flex; }
+
+    .modal {
+      background: var(--white);
+      border: 3px solid var(--black);
+      width: 100%;
+      max-width: 780px;
+      position: relative;
+    }
+
+    .modal-head {
+      padding: 20px 28px;
+      border-bottom: 2px solid var(--black);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .modal-head h2 {
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 26px;
+      letter-spacing: 0.06em;
+    }
+
+    .modal-close {
+      background: transparent;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: var(--muted);
+      transition: color 0.15s;
+      line-height: 1;
+    }
+
+    .modal-close:hover { color: var(--black); }
+
+    .modal-body { padding: 28px; }
+    .modal-body-cols { display: grid; grid-template-columns: 200px 1fr; gap: 28px; }
+
+    .modal-foot {
+      padding: 20px 28px;
+      border-top: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* ── STRIPE SECTION ─────────────────────────────────── */
+    .stripe-card {
+      background: #fff;
+      border: 2px solid var(--border);
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    .stripe-card h3 {
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 22px;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .stripe-card p { font-size: 12px; color: var(--muted); line-height: 1.7; margin-bottom: 20px; }
+
+    .step-list { list-style: none; counter-reset: steps; }
+
+    .step-list li {
+      counter-increment: steps;
+      display: flex;
+      gap: 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .step-list li::before {
+      content: counter(steps);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      background: var(--black);
+      color: var(--white);
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .step-list a { color: var(--black); font-weight: 600; }
+
+    .key-input-row { display: flex; gap: 10px; align-items: flex-end; }
+    .key-input-row .form-group { flex: 1; margin-bottom: 0; }
+
+    /* ── SETTINGS ───────────────────────────────────────── */
+    .settings-card {
+      background: #fff;
+      border: 2px solid var(--border);
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    .settings-card h3 {
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 22px;
+      letter-spacing: 0.05em;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── TOAST ──────────────────────────────────────────── */
+    .toast {
+      position: fixed;
+      bottom: 32px;
+      right: 32px;
+      background: var(--black);
+      color: var(--white);
+      padding: 14px 22px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      z-index: 9999;
+      transform: translateY(80px);
+      opacity: 0;
+      transition: all 0.25s;
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    /* ── EMPTY STATE ────────────────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 80px 40px;
+      color: var(--muted);
+    }
+
+    .empty-state h3 {
+      font-family: 'Tenor Sans', sans-serif;
+      font-size: 28px;
+      letter-spacing: 0.05em;
+      margin-bottom: 8px;
+      color: var(--black);
+    }
+
+    .empty-state p { font-size: 13px; margin-bottom: 24px; }
+
+    /* ── CHARTS ─────────────────────────────────────────── */
+    .chart-card {
+      background: #fff;
+      border: 2px solid var(--border);
+      padding: 24px;
+      margin-bottom: 16px;
+    }
+
+    .chart-card h3 {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .chart-total {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--black);
+      margin-bottom: 20px;
+      letter-spacing: -0.02em;
+    }
+
+    .chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .chart-wrap svg { display: block; width: 100%; }
+
+    .chart-tabs {
+      display: flex;
+      gap: 0;
+      margin-bottom: 20px;
+      border: 1px solid var(--border);
+      width: fit-content;
+    }
+
+    .chart-tab {
+      padding: 7px 18px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      transition: all 0.15s;
+      border-right: 1px solid var(--border);
+    }
+
+    .chart-tab:last-child { border-right: none; }
+    .chart-tab.active { background: var(--black); color: var(--white); }
+
+    .visitor-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .visitor-stat {
+      background: #fff;
+      border: 2px solid var(--border);
+      padding: 20px;
+    }
+
+    .visitor-stat .label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .visitor-stat .value {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--black);
+      letter-spacing: -0.02em;
+    }
+
+    .visitor-stat .sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .ga-note {
+      background: #fffbf0;
+      border: 2px solid #f0c040;
+      padding: 16px 20px;
+      font-size: 12px;
+      color: #7a6000;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .ga-note strong { color: #5a4400; }
+
+    /* ── DASHBOARD ──────────────────────────────────────── */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .metric-card {
+      background: #fff;
+      border: 2px solid var(--border);
+      padding: 24px 20px;
+    }
+
+    .metric-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .metric-value {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--black);
+      letter-spacing: -0.02em;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .metric-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .metric-card.highlight {
+      background: var(--black);
+      border-color: var(--black);
+    }
+
+    .metric-card.highlight .metric-label,
+    .metric-card.highlight .metric-sub { color: rgba(255,255,255,0.45); }
+    .metric-card.highlight .metric-value { color: #fff; }
+
+    .dash-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+
+    .dash-card {
+      background: #fff;
+      border: 2px solid var(--border);
+      padding: 24px;
+    }
+
+    .dash-card h3 {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .order-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .order-row:last-child { border-bottom: none; }
+    .order-row .order-name { font-weight: 600; }
+    .order-row .order-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .order-row .order-amount { font-weight: 700; }
+
+    .ga-setup {
+      background: #fff;
+      border: 2px solid var(--border);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+
+    .ga-setup h3 {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .ga-setup p { font-size: 12px; color: var(--muted); margin-bottom: 16px; line-height: 1.6; }
+
+    .ga-connected {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #e8f5e9;
+      color: #2e7d32;
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-top: 8px;
+    }
+
+    .empty-orders {
+      text-align: center;
+      padding: 32px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    /* ── STATUS INDICATOR ───────────────────────────────── */
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 6px;
+    }
+
+    .status-dot.green { background: #27ae60; }
+    .status-dot.red { background: #e74c3c; }
+
+    .stripe-status {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ── LOGIN ──────────────────────────────────────────── -->
+  <div id="login-screen">
+    <div class="login-box">
+      <h1>G&J Admin</h1>
+      <p>Garrison & Jeffries — Store Management</p>
+      <input type="password" id="password-input" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()" />
+      <button onclick="doLogin()">Enter</button>
+      <p class="login-error" id="login-error">Wrong password. Try again.</p>
+    </div>
+  </div>
+
+  <!-- ── ADMIN PANEL ─────────────────────────────────────── -->
+  <div id="admin-panel" style="display:none; flex-direction:row; min-height:100vh;">
+
+    <!-- Sidebar -->
+    <aside>
+      <div class="sidebar-logo">
+        G&J
+        <span>Admin Panel</span>
+      </div>
+
+      <nav class="sidebar-nav">
+        <button class="nav-item active" onclick="showSection('dashboard')" id="nav-dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="9" height="9"/><rect x="13" y="2" width="9" height="9"/><rect x="13" y="13" width="9" height="9"/><rect x="2" y="13" width="9" height="9"/></svg>
+          Dashboard
+        </button>
+        <button class="nav-item" onclick="showSection('products')" id="nav-products">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="1"/><path d="M8 21h8M12 17v4"/></svg>
+          Products
+        </button>
+        <button class="nav-item" onclick="showSection('stripe')" id="nav-stripe">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          Stripe
+        </button>
+        <button class="nav-item" onclick="showSection('settings')" id="nav-settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+          Settings
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn-logout" onclick="doLogout()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          Log Out
+        </button>
+        <a href="index.html" target="_blank" class="sidebar-link">↗ View Store</a>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main>
+
+      <!-- DASHBOARD SECTION -->
+      <div class="section active" id="section-dashboard">
+        <div class="section-header">
+          <div>
+            <h1>Dashboard</h1>
+            <p id="dash-last-updated">Loading...</p>
+          </div>
+          <button class="btn btn-secondary btn-sm" onclick="clearOrders()" style="opacity:0.5;">Clear order history</button>
+        </div>
+        <div class="section-body">
+
+          <!-- Revenue metric cards -->
+          <div class="metrics-grid">
+            <div class="metric-card highlight">
+              <div class="metric-label">Today's Revenue</div>
+              <div class="metric-value" id="metric-today">$0</div>
+              <div class="metric-sub" id="metric-today-orders">0 orders</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">This Month</div>
+              <div class="metric-value" id="metric-month">$0</div>
+              <div class="metric-sub" id="metric-month-orders">0 orders</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">This Year</div>
+              <div class="metric-value" id="metric-year">$0</div>
+              <div class="metric-sub" id="metric-year-orders">0 orders</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">All Time</div>
+              <div class="metric-value" id="metric-all">$0</div>
+              <div class="metric-sub" id="metric-all-orders">0 orders</div>
+            </div>
+          </div>
+
+          <!-- Revenue Chart -->
+          <div class="chart-card">
+            <h3>Revenue</h3>
+            <div class="chart-total" id="chart-total-label">$0</div>
+            <div class="chart-tabs">
+              <button class="chart-tab active" onclick="switchRevenueChart('30d', this)">Last 30 Days</button>
+              <button class="chart-tab" onclick="switchRevenueChart('12m', this)">12 Months</button>
+              <button class="chart-tab" onclick="switchRevenueChart('all', this)">All Time</button>
+            </div>
+            <div class="chart-wrap" id="revenue-chart-wrap">
+              <div class="empty-orders" style="padding:40px 0;">No revenue data yet. Orders will appear here after customers check out.</div>
+            </div>
+          </div>
+
+          <!-- Visitor Analytics -->
+          <div class="chart-card">
+            <h3>Visitor Analytics</h3>
+            <div class="ga-note" id="ga-note">
+              <strong>Connect Google Analytics for full cross-device visitor tracking.</strong><br>
+              The numbers below track page loads recorded in this browser only. For real analytics across all visitors, paste your GA ID below.
+            </div>
+            <div class="visitor-stats-grid">
+              <div class="visitor-stat">
+                <div class="label">Today's Visits</div>
+                <div class="value" id="vis-today">0</div>
+                <div class="sub">This browser</div>
+              </div>
+              <div class="visitor-stat">
+                <div class="label">This Month</div>
+                <div class="value" id="vis-month">0</div>
+                <div class="sub">This browser</div>
+              </div>
+              <div class="visitor-stat">
+                <div class="label">All Time</div>
+                <div class="value" id="vis-all">0</div>
+                <div class="sub">This browser</div>
+              </div>
+            </div>
+
+            <!-- Visitor chart -->
+            <div class="chart-tabs">
+              <button class="chart-tab active" onclick="switchVisitorChart('30d', this)">Last 30 Days</button>
+              <button class="chart-tab" onclick="switchVisitorChart('12m', this)">12 Months</button>
+            </div>
+            <div class="chart-wrap" id="visitor-chart-wrap">
+              <div class="empty-orders" style="padding:40px 0;">No visit data yet.</div>
+            </div>
+          </div>
+
+          <!-- Google Analytics Setup -->
+          <div class="ga-setup">
+            <h3>Google Analytics — Full Visitor Tracking</h3>
+            <p>Enter your GA4 Measurement ID to track every visitor across all devices. Free at <strong>analytics.google.com</strong> — takes 5 minutes to set up.</p>
+            <div style="display:flex;gap:10px;align-items:flex-end;">
+              <div class="form-group" style="margin:0;flex:1;">
+                <label class="form-label">Measurement ID (G-XXXXXXXXXX)</label>
+                <input type="text" class="form-input" id="ga-id" placeholder="G-XXXXXXXXXX" />
+              </div>
+              <button class="btn btn-primary" onclick="saveGaId()">Save & Enable</button>
+            </div>
+            <div id="ga-status" style="margin-top:12px;"></div>
+            <div style="margin-top:16px;">
+              <a href="https://analytics.google.com" target="_blank" class="btn btn-secondary btn-sm">↗ Open Google Analytics Dashboard</a>
+            </div>
+          </div>
+
+          <div class="dash-row">
+            <!-- Recent Orders -->
+            <div class="dash-card">
+              <h3>Recent Orders</h3>
+              <div id="recent-orders-list"><div class="empty-orders">No orders yet. Orders appear here when customers check out.</div></div>
+            </div>
+            <!-- Top Products -->
+            <div class="dash-card">
+              <h3>Top Products</h3>
+              <div id="top-products-list"><div class="empty-orders">No data yet.</div></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- PRODUCTS SECTION -->
+      <div class="section active" id="section-products">
+        <div class="section-header">
+          <div>
+            <h1>Products</h1>
+            <p id="product-count-label">Loading...</p>
+          </div>
+          <button class="btn btn-primary" onclick="openProductModal()">+ Add Product</button>
+        </div>
+        <div class="section-body">
+          <div class="products-grid" id="products-grid"></div>
+        </div>
+      </div>
+
+      <!-- STRIPE SECTION -->
+      <div class="section" id="section-stripe">
+        <div class="section-header">
+          <div>
+            <h1>Stripe Payments</h1>
+            <p>Connect your Stripe account to accept payments</p>
+          </div>
+          <div class="stripe-status" id="stripe-status-indicator">
+            <span class="status-dot red"></span> Not connected
+          </div>
+        </div>
+        <div class="section-body">
+
+          <div class="stripe-card">
+            <h3>Your Stripe Keys</h3>
+            <p>Get your keys from your Stripe dashboard. Use the <strong>Publishable Key</strong> for the storefront and the <strong>Secret Key</strong> for processing (kept private).</p>
+
+            <div class="form-row" style="margin-bottom:16px;">
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Publishable Key (pk_live_...)</label>
+                <input type="text" class="form-input" id="stripe-pub-key" placeholder="pk_live_xxxxxxxxxxxxxxxx" />
+              </div>
+              <div class="form-group" style="margin:0;">
+                <label class="form-label">Secret Key (sk_live_...)</label>
+                <input type="password" class="form-input" id="stripe-secret-key" placeholder="sk_live_xxxxxxxxxxxxxxxx" />
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="saveStripeKeys()">Save Keys</button>
+          </div>
+
+          <div class="stripe-card">
+            <h3>How to Get Your Payment Links</h3>
+            <p>Each product needs a Stripe Payment Link so customers can check out. Create one per product — takes about 2 minutes each.</p>
+            <ol class="step-list">
+              <li>Go to <a href="https://dashboard.stripe.com" target="_blank">dashboard.stripe.com</a> → <strong>Payment Links</strong></li>
+              <li>Click <strong>"New"</strong> → Add a product → Set the price → name it the same as on your site</li>
+              <li>Click <strong>"Create link"</strong> → Copy the URL (starts with buy.stripe.com)</li>
+              <li>Go to your product in the <strong>Products</strong> tab above → paste the link into the <strong>Stripe Payment Link</strong> field</li>
+              <li>Repeat for each product. Done — customers can now check out.</li>
+            </ol>
+          </div>
+
+          <div class="stripe-card">
+            <h3>Test Mode vs Live Mode</h3>
+            <p>Before going live, test with Stripe's test keys (pk_test_...). Use card number <strong>4242 4242 4242 4242</strong>, any future date, any CVC. Switch to pk_live_ when you're ready to take real payments.</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- SETTINGS SECTION -->
+      <div class="section" id="section-settings">
+        <div class="section-header">
+          <div>
+            <h1>Site Settings</h1>
+            <p>Control every piece of text, link, and section on the site</p>
+          </div>
+          <button class="btn btn-primary" onclick="saveSettings()">Save All Changes</button>
+        </div>
+        <div class="section-body">
+
+          <!-- BRAND -->
+          <div class="settings-card">
+            <h3>Brand & SEO</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Brand Name</label>
+                <input type="text" class="form-input" id="s-brandName" placeholder="GARRISON & JEFFRIES" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Page Title (browser tab)</label>
+                <input type="text" class="form-input" id="s-pageTitle" placeholder="GARRISON & JEFFRIES — Selvedge Denim" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Meta Description (Google preview)</label>
+              <input type="text" class="form-input" id="s-metaDesc" placeholder="Handmade selvedge denim. Cut and sewn to order." />
+            </div>
+          </div>
+
+          <!-- BANNER -->
+          <div class="settings-card">
+            <h3>Announcement Banner</h3>
+            <div class="form-row">
+              <div class="form-group" style="flex:2;">
+                <label class="form-label">Banner Text</label>
+                <input type="text" class="form-input" id="s-banner" placeholder="Free shipping on orders over $300 · Every piece is handmade by me" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Show Banner</label>
+                <select class="form-select" id="s-bannerVisible">
+                  <option value="true">Visible</option>
+                  <option value="false">Hidden</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- SHOP HEADER -->
+          <div class="settings-card">
+            <h3>Shop Header</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Headline Line 1 (solid)</label>
+                <input type="text" class="form-input" id="s-headline1" placeholder="YOUR ORDER." />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Headline Line 2 (outline)</label>
+                <input type="text" class="form-input" id="s-headline2" placeholder="MY HANDS." />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Tagline / Description</label>
+              <textarea class="form-textarea" id="s-tagline"></textarea>
+            </div>
+          </div>
+
+          <!-- INSTAGRAM SECTION -->
+          <div class="settings-card">
+            <h3>Instagram Section</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Show Section</label>
+                <select class="form-select" id="s-igVisible">
+                  <option value="true">Visible</option>
+                  <option value="false">Hidden</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Section Label (small text)</label>
+                <input type="text" class="form-input" id="s-igLabel" placeholder="Follow Along" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Section Title</label>
+                <input type="text" class="form-input" id="s-igTitle" placeholder="ON THE GRAM." />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Instagram Handle</label>
+                <input type="text" class="form-input" id="s-igHandle" placeholder="@garrison.and.jeffries" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Instagram URL</label>
+                <input type="text" class="form-input" id="s-igUrl" placeholder="https://instagram.com/garrison.and.jeffries" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Behold Feed ID</label>
+                <input type="text" class="form-input" id="s-beholdId" placeholder="aBcDeFgH (from behold.so)" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Section Subtitle</label>
+              <input type="text" class="form-input" id="s-igSubtitle" placeholder="Raw process, finished pieces..." />
+            </div>
+          </div>
+
+          <!-- VIDEO SECTION -->
+          <div class="settings-card">
+            <h3>Video Section</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Show Section</label>
+                <select class="form-select" id="s-videoVisible">
+                  <option value="true">Visible</option>
+                  <option value="false">Hidden</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Section Label</label>
+                <input type="text" class="form-input" id="s-videoLabel" placeholder="Process & Drops" />
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Section Title</label>
+                <input type="text" class="form-input" id="s-videoTitle" placeholder="THE WORK." />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Watch More URL</label>
+                <input type="text" class="form-input" id="s-videoMoreUrl" placeholder="https://instagram.com/..." />
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Section Subtitle</label>
+              <input type="text" class="form-input" id="s-videoSubtitle" />
+            </div>
+            <label class="form-label" style="margin-bottom:12px;">Videos (paste YouTube embed URL, e.g. https://www.youtube.com/embed/VIDEO_ID)</label>
+            <div id="videos-editor"></div>
+            <button class="btn btn-secondary btn-sm" onclick="addVideo()" style="margin-top:10px;">+ Add Video</button>
+          </div>
+
+          <!-- FOOTER -->
+          <div class="settings-card">
+            <h3>Footer</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Brand Description</label>
+                <textarea class="form-textarea" id="s-footerDesc" style="min-height:70px;"></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Copyright Text</label>
+                <input type="text" class="form-input" id="s-copyright" />
+              </div>
+            </div>
+
+            <div class="form-row-3" style="margin-top:8px;">
+              <div>
+                <label class="form-label">Column 1 Heading</label>
+                <input type="text" class="form-input" id="s-col1-heading" style="margin-bottom:8px;" />
+                <div id="s-col1-links"></div>
+                <button class="btn btn-secondary btn-sm" onclick="addLink(1)" style="margin-top:6px;">+ Link</button>
+              </div>
+              <div>
+                <label class="form-label">Column 2 Heading</label>
+                <input type="text" class="form-input" id="s-col2-heading" style="margin-bottom:8px;" />
+                <div id="s-col2-links"></div>
+                <button class="btn btn-secondary btn-sm" onclick="addLink(2)" style="margin-top:6px;">+ Link</button>
+              </div>
+              <div>
+                <label class="form-label">Column 3 Heading</label>
+                <input type="text" class="form-input" id="s-col3-heading" style="margin-bottom:8px;" />
+                <div id="s-col3-links"></div>
+                <button class="btn btn-secondary btn-sm" onclick="addLink(3)" style="margin-top:6px;">+ Link</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PASSWORD -->
+          <div class="settings-card">
+            <h3>Change Admin Password</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Current Password</label>
+                <input type="password" class="form-input" id="pw-current" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">New Password</label>
+                <input type="password" class="form-input" id="pw-new" />
+              </div>
+            </div>
+            <button class="btn btn-secondary" onclick="changePassword()">Update Password</button>
+          </div>
+
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ── PRODUCT MODAL ────────────────────────────────────── -->
+  <div class="modal-overlay" id="product-modal-overlay">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="modal-title">Add Product</h2>
+        <button class="modal-close" onclick="closeProductModal()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-body-cols">
+          <!-- Left: image -->
+          <div>
+            <label class="form-label">Photo</label>
+            <div class="image-preview" id="img-preview" onclick="document.getElementById('img-file').click()">
+              <div class="image-preview-label">Click to upload<br>or paste URL below</div>
+            </div>
+            <input type="file" id="img-file" accept="image/*" style="display:none" onchange="handleImageFile(event)" />
+            <input type="text" class="form-input" id="img-url" placeholder="Or paste image URL..." style="margin-top:8px;" oninput="handleImageUrl(this.value)" />
+          </div>
+
+          <!-- Right: fields -->
+          <div>
+            <div class="form-group">
+              <label class="form-label">Product Name</label>
+              <input type="text" class="form-input" id="p-name" placeholder="Distressed Trucker Jacket" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Price ($)</label>
+                <input type="number" class="form-input" id="p-price" placeholder="285" min="0" />
+              </div>
+              <div class="form-group">
+                <label class="form-label">Size</label>
+                <input type="text" class="form-input" id="p-size" placeholder="M or 32×30 or O/S" />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Category</label>
+                <select class="form-select" id="p-category">
+                  <option value="jacket">Jacket</option>
+                  <option value="jeans">Jeans</option>
+                  <option value="vest">Vest</option>
+                  <option value="other">Other</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Badge</label>
+                <select class="form-select" id="p-badge">
+                  <option value="">None</option>
+                  <option value="New">New</option>
+                  <option value="Few Left">Few Left</option>
+                  <option value="Sold Out">Sold Out</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Description</label>
+              <textarea class="form-textarea" id="p-desc" placeholder="Tell the story of this piece..."></textarea>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Stripe Payment Link</label>
+              <input type="text" class="form-input" id="p-stripe-link" placeholder="https://buy.stripe.com/..." />
+              <p class="form-hint">Create this in your Stripe dashboard → Payment Links. See the Stripe tab for instructions.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-danger btn-sm" id="delete-btn" onclick="deleteCurrentProduct()" style="display:none">Delete Product</button>
+        <div style="display:flex;gap:10px;margin-left:auto;">
+          <button class="btn btn-secondary btn-sm" onclick="closeProductModal()">Cancel</button>
+          <button class="btn btn-primary btn-sm" onclick="saveProduct()">Save Product</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ── SUPABASE ──────────────────────────────────────────
+    const SB_URL = 'https://jgxeunzoyhilrlknpour.supabase.co';
+    const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpneGV1bnpveWhpbHJsa25wb3VyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAwOTc0NDIsImV4cCI6MjA5NTY3MzQ0Mn0.3_qxJqk4x6kDzzs7SPN97DDASyXWxO1NYFGhUB1vvng';
+    const SB_HEADERS = {
+      'apikey': SB_KEY,
+      'Authorization': `Bearer ${SB_KEY}`,
+      'Content-Type': 'application/json',
+      'x-admin-secret': 'gj-admin-2025'
+    };
+
+    async function sbGet(path) {
+      const r = await fetch(`${SB_URL}/rest/v1/${path}`, { headers: SB_HEADERS });
+      if (!r.ok) throw new Error(await r.text());
+      return r.json();
+    }
+
+    async function sbPost(path, data) {
+      const r = await fetch(`${SB_URL}/rest/v1/${path}`, {
+        method: 'POST',
+        headers: { ...SB_HEADERS, 'Prefer': 'return=representation' },
+        body: JSON.stringify(data)
+      });
+      if (!r.ok) throw new Error(await r.text());
+      return r.json();
+    }
+
+    async function sbPatch(path, data) {
+      const r = await fetch(`${SB_URL}/rest/v1/${path}`, {
+        method: 'PATCH',
+        headers: { ...SB_HEADERS, 'Prefer': 'return=representation' },
+        body: JSON.stringify(data)
+      });
+      if (!r.ok) throw new Error(await r.text());
+      return r.json();
+    }
+
+    async function sbDelete(path) {
+      const r = await fetch(`${SB_URL}/rest/v1/${path}`, {
+        method: 'DELETE',
+        headers: SB_HEADERS
+      });
+      if (!r.ok) throw new Error(await r.text());
+    }
+
+    // ── AUTH KEYS ─────────────────────────────────────────
+    const KEYS = {
+      stripe:   'gj_stripe',
+      password: 'gj_password',
+      auth:     'gj_auth'
+    };
+
+    const DEFAULT_PASSWORD = 'garrison2025';
+
+    // ── STATE ─────────────────────────────────────────────
+    let products = [];
+    let settings = {};
+    let stripeData = {};
+    let editingProductId = null;
+
+    // ── INIT ──────────────────────────────────────────────
+    function init() {
+      if (!localStorage.getItem(KEYS.password)) {
+        localStorage.setItem(KEYS.password, DEFAULT_PASSWORD);
+      }
+      if (localStorage.getItem(KEYS.auth) === 'true') {
+        showAdmin();
+      }
+    }
+
+    // ── AUTH ──────────────────────────────────────────────
+    function doLogin() {
+      const pw = document.getElementById('password-input').value;
+      const stored = localStorage.getItem(KEYS.password) || DEFAULT_PASSWORD;
+      if (pw === stored) {
+        localStorage.setItem(KEYS.auth, 'true');
+        showAdmin();
+      } else {
+        document.getElementById('login-error').style.display = 'block';
+      }
+    }
+
+    function doLogout() {
+      localStorage.removeItem(KEYS.auth);
+      location.reload();
+    }
+
+    function showAdmin() {
+      document.getElementById('login-screen').style.display = 'none';
+      const panel = document.getElementById('admin-panel');
+      panel.style.display = 'flex';
+      loadAll();
+      renderDashboard();
+    }
+
+    // ── LOAD ALL DATA FROM SUPABASE ───────────────────────
+    async function loadAll() {
+      try {
+        const [rows, settingsRows] = await Promise.all([
+          sbGet('products?select=*&order=sort_order.asc,id.asc'),
+          sbGet('settings?id=eq.1&select=data')
+        ]);
+
+        // Normalize Supabase column names → internal names
+        products = rows.map(p => ({
+          id:         p.id,
+          name:       p.name,
+          sub:        p.sub,
+          price:      p.price,
+          size:       p.size,
+          category:   p.category,
+          badge:      p.badge,
+          soldOut:    p.sold_out,
+          image:      p.image,
+          desc:       p.description,
+          stripeLink: p.stripe_link,
+          sort_order: p.sort_order
+        }));
+
+        settings = settingsRows?.[0]?.data || {};
+      } catch (err) {
+        console.error('Failed to load from Supabase:', err);
+        toast('Could not load data. Check console.');
+        products = [];
+        settings = {};
+      }
+
+      const rawSt = localStorage.getItem(KEYS.stripe);
+      stripeData = rawSt ? JSON.parse(rawSt) : { publishableKey: '', secretKey: '' };
+
+      renderProducts();
+      loadSettingsForm();
+      loadStripeForm();
+    }
+
+    // ── RENDER PRODUCTS ───────────────────────────────────
+    function renderProducts() {
+      const grid = document.getElementById('products-grid');
+      const label = document.getElementById('product-count-label');
+      const active = products.filter(p => !p.soldOut).length;
+      label.textContent = `${products.length} total · ${active} available`;
+
+      if (products.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+          <h3>No Products Yet</h3>
+          <p>Add your first piece to get started.</p>
+          <button class="btn btn-primary" onclick="openProductModal()">+ Add Product</button>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = products.map(p => `
+        <div class="product-admin-card">
+          <div class="product-admin-img">
+            ${p.image
+              ? `<img src="${p.image}" alt="${p.name}" />`
+              : `<div class="product-admin-img-placeholder">No Photo</div>`
+            }
+          </div>
+          <div class="product-admin-body">
+            ${p.badge ? `<div class="product-admin-badge ${p.badge==='Sold Out'?'sold-out':''}">${p.badge}</div>` : ''}
+            <div class="product-admin-name">${p.name}</div>
+            <div class="product-admin-meta">${p.size} · ${p.category}</div>
+            <div class="product-admin-price">$${p.price}</div>
+            <div class="product-admin-actions">
+              <button class="btn btn-secondary btn-sm" onclick="openProductModal(${p.id})">Edit</button>
+              ${p.stripeLink ? `<a href="${p.stripeLink}" target="_blank" class="btn btn-sm" style="background:#635bff;color:#fff;text-decoration:none;">Stripe ↗</a>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ── PRODUCT MODAL ─────────────────────────────────────
+    function openProductModal(id = null) {
+      editingProductId = id;
+      const modal = document.getElementById('product-modal-overlay');
+      const title = document.getElementById('modal-title');
+      const deleteBtn = document.getElementById('delete-btn');
+
+      clearProductForm();
+
+      if (id !== null) {
+        const p = products.find(x => x.id === id);
+        if (!p) return;
+        title.textContent = 'Edit Product';
+        deleteBtn.style.display = 'flex';
+        document.getElementById('p-name').value       = p.name;
+        document.getElementById('p-price').value      = p.price;
+        document.getElementById('p-size').value       = p.size;
+        document.getElementById('p-category').value   = p.category;
+        document.getElementById('p-badge').value      = p.badge || '';
+        document.getElementById('p-desc').value       = p.desc || '';
+        document.getElementById('p-stripe-link').value= p.stripeLink || '';
+        if (p.image) setImagePreview(p.image);
+      } else {
+        title.textContent = 'Add Product';
+        deleteBtn.style.display = 'none';
+      }
+
+      modal.classList.add('open');
+    }
+
+    function closeProductModal() {
+      document.getElementById('product-modal-overlay').classList.remove('open');
+      editingProductId = null;
+    }
+
+    function clearProductForm() {
+      ['p-name','p-price','p-size','p-desc','p-stripe-link','img-url'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('p-category').value = 'jacket';
+      document.getElementById('p-badge').value = '';
+      document.getElementById('img-preview').innerHTML = '<div class="image-preview-label">Click to upload<br>or paste URL below</div>';
+    }
+
+    async function saveProduct() {
+      const name = document.getElementById('p-name').value.trim();
+      const price = parseFloat(document.getElementById('p-price').value);
+      if (!name || isNaN(price)) { toast('Name and price are required.'); return; }
+
+      const imgEl = document.getElementById('img-preview').querySelector('img');
+      const image = imgEl ? imgEl.src : '';
+      const badge = document.getElementById('p-badge').value;
+
+      const sbData = {
+        name,
+        price,
+        size:        document.getElementById('p-size').value.trim() || 'O/S',
+        category:    document.getElementById('p-category').value,
+        badge,
+        sold_out:    badge === 'Sold Out',
+        sub:         'Selvedge · 1 of 1',
+        description: document.getElementById('p-desc').value.trim(),
+        stripe_link: document.getElementById('p-stripe-link').value.trim(),
+        image
+      };
+
+      try {
+        if (editingProductId !== null) {
+          await sbPatch(`products?id=eq.${editingProductId}`, sbData);
+        } else {
+          await sbPost('products', sbData);
+        }
+        await loadAll();
+        closeProductModal();
+        toast(editingProductId ? 'Product updated.' : 'Product added.');
+      } catch (err) {
+        console.error(err);
+        toast('Save failed. Check console.');
+      }
+    }
+
+    async function deleteCurrentProduct() {
+      if (editingProductId === null) return;
+      if (!confirm('Delete this product? This cannot be undone.')) return;
+      try {
+        await sbDelete(`products?id=eq.${editingProductId}`);
+        await loadAll();
+        closeProductModal();
+        toast('Product deleted.');
+      } catch (err) {
+        console.error(err);
+        toast('Delete failed. Check console.');
+      }
+    }
+
+    // ── IMAGE HANDLING ────────────────────────────────────
+    function handleImageFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => setImagePreview(ev.target.result);
+      reader.readAsDataURL(file);
+    }
+
+    function handleImageUrl(url) {
+      if (url.startsWith('http') || url.startsWith('data:')) setImagePreview(url);
+    }
+
+    function setImagePreview(src) {
+      const el = document.getElementById('img-preview');
+      el.innerHTML = `<img src="${src}" alt="preview" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" />`;
+    }
+
+    // ── STRIPE ────────────────────────────────────────────
+    function loadStripeForm() {
+      document.getElementById('stripe-pub-key').value    = stripeData.publishableKey || '';
+      document.getElementById('stripe-secret-key').value = stripeData.secretKey || '';
+      updateStripeStatus();
+    }
+
+    function saveStripeKeys() {
+      stripeData.publishableKey = document.getElementById('stripe-pub-key').value.trim();
+      stripeData.secretKey      = document.getElementById('stripe-secret-key').value.trim();
+      localStorage.setItem(KEYS.stripe, JSON.stringify(stripeData));
+      updateStripeStatus();
+      toast('Stripe keys saved.');
+    }
+
+    function updateStripeStatus() {
+      const el = document.getElementById('stripe-status-indicator');
+      if (stripeData.publishableKey) {
+        const isLive = stripeData.publishableKey.startsWith('pk_live');
+        el.innerHTML = `<span class="status-dot green"></span>${isLive ? 'Live mode connected' : 'Test mode connected'}`;
+      } else {
+        el.innerHTML = `<span class="status-dot red"></span>Not connected`;
+      }
+    }
+
+    // ── SETTINGS ──────────────────────────────────────────
+    const SITE_DEFAULTS = {
+      brandName:'GARRISON & JEFFRIES', pageTitle:'GARRISON & JEFFRIES — Selvedge Denim',
+      metaDesc:'Handmade selvedge denim. Cut and sewn to order.',
+      banner:'Free shipping on orders over $300 · Every piece is handmade by me', bannerVisible:true,
+      headline1:'YOUR ORDER.', headline2:'MY HANDS.',
+      tagline:"I cut it, I sew it, I drop it when it's ready. Everything is made to order — by me. No factory. No restock. When I drop, you move.",
+      igLabel:'Follow Along', igTitle:'ON THE GRAM.',
+      igSubtitle:"Raw process, finished pieces, and what's dropping next. Everything gets posted here first.",
+      igHandle:'@garrison.and.jeffries', igUrl:'https://instagram.com/garrison.and.jeffries',
+      igSectionVisible:true, beholdId:'',
+      videoLabel:'Process & Drops', videoTitle:'THE WORK.',
+      videoSubtitle:"Watch how it's made. From raw selvedge to finished piece.",
+      videoMoreUrl:'https://instagram.com/garrison.and.jeffries', videoSectionVisible:true,
+      videos:[
+        {title:'Reworking a Vintage Trucker',meta:'Process · 2 min',embedUrl:''},
+        {title:'New Drop',meta:'Drop · 45 sec',embedUrl:''},
+        {title:'Acid Wash Technique',meta:'Process · 1.5 min',embedUrl:''},
+      ],
+      footerDesc:'One-of-one selvedge denim. Handmade by me. No reproductions, no restocks.',
+      footerCol1:{heading:'Shop',links:[{label:'All Pieces',href:'#shop'},{label:'Jackets',href:'#shop'},{label:'Jeans',href:'#shop'},{label:'Vests',href:'#shop'}]},
+      footerCol2:{heading:'Info',links:[{label:'Shipping & Returns',href:'#'},{label:'Size Guide',href:'#'},{label:'Care Instructions',href:'#'},{label:'FAQ',href:'#'}]},
+      footerCol3:{heading:'Connect',links:[{label:'Instagram',href:'https://instagram.com/garrison.and.jeffries'},{label:'Email Us',href:'mailto:hello@garrisonandjeffries.com'}]},
+      footerSocial:[{label:'Instagram',href:'https://instagram.com/garrison.and.jeffries'},{label:'Privacy',href:'#'},{label:'Terms',href:'#'}],
+      copyright:'© 2025 Garrison & Jeffries. All rights reserved.',
+      email:'hello@garrisonandjeffries.com',
+    };
+
+    function loadSettingsForm() {
+      const s = { ...SITE_DEFAULTS, ...settings };
+      const set = (id, val) => { const el = document.getElementById(id); if (el) el.value = val ?? ''; };
+
+      set('s-brandName', s.brandName); set('s-pageTitle', s.pageTitle); set('s-metaDesc', s.metaDesc);
+      set('s-banner', s.banner);
+      document.getElementById('s-bannerVisible').value = String(s.bannerVisible !== false);
+      set('s-headline1', s.headline1); set('s-headline2', s.headline2); set('s-tagline', s.tagline);
+      document.getElementById('s-igVisible').value = String(s.igSectionVisible !== false);
+      set('s-igLabel', s.igLabel); set('s-igTitle', s.igTitle); set('s-igHandle', s.igHandle);
+      set('s-igUrl', s.igUrl); set('s-igSubtitle', s.igSubtitle); set('s-beholdId', s.beholdId);
+      document.getElementById('s-videoVisible').value = String(s.videoSectionVisible !== false);
+      set('s-videoLabel', s.videoLabel); set('s-videoTitle', s.videoTitle);
+      set('s-videoSubtitle', s.videoSubtitle); set('s-videoMoreUrl', s.videoMoreUrl);
+      set('s-footerDesc', s.footerDesc); set('s-copyright', s.copyright);
+      set('s-col1-heading', s.footerCol1?.heading || '');
+      set('s-col2-heading', s.footerCol2?.heading || '');
+      set('s-col3-heading', s.footerCol3?.heading || '');
+      renderLinkEditor(1, s.footerCol1?.links || []);
+      renderLinkEditor(2, s.footerCol2?.links || []);
+      renderLinkEditor(3, s.footerCol3?.links || []);
+      renderVideoEditor(s.videos || []);
+    }
+
+    function renderVideoEditor(videos) {
+      document.getElementById('videos-editor').innerHTML = videos.map((v, i) => `
+        <div style="border:1px solid var(--border);padding:14px;margin-bottom:8px;background:#fff;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <span style="font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);">Video ${i+1}</span>
+            <button class="btn btn-danger btn-sm" onclick="removeVideo(${i})">Remove</button>
+          </div>
+          <div class="form-row">
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Title</label>
+              <input class="form-input" id="v-title-${i}" value="${v.title}" />
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label class="form-label">Meta (e.g. Process · 2 min)</label>
+              <input class="form-input" id="v-meta-${i}" value="${v.meta}" />
+            </div>
+          </div>
+          <div class="form-group" style="margin-top:10px;margin-bottom:0;">
+            <label class="form-label">Embed URL (YouTube: https://www.youtube.com/embed/ID)</label>
+            <input class="form-input" id="v-url-${i}" value="${v.embedUrl || ''}" placeholder="https://www.youtube.com/embed/..." />
+          </div>
+        </div>`).join('');
+    }
+
+    function renderLinkEditor(col, links) {
+      document.getElementById(`s-col${col}-links`).innerHTML = links.map((l, i) => `
+        <div style="display:flex;gap:6px;margin-bottom:6px;">
+          <input class="form-input" style="flex:1;" id="col${col}-label-${i}" value="${l.label}" placeholder="Label" />
+          <input class="form-input" style="flex:2;" id="col${col}-href-${i}" value="${l.href}" placeholder="URL or #anchor" />
+          <button class="btn btn-danger btn-sm" onclick="removeLink(${col},${i})">×</button>
+        </div>`).join('');
+    }
+
+    function addVideo() {
+      const s = { ...SITE_DEFAULTS, ...settings };
+      const videos = [...(s.videos || []), {title:'New Video',meta:'',embedUrl:''}];
+      settings.videos = videos;
+      renderVideoEditor(videos);
+    }
+
+    function removeVideo(i) {
+      const s = { ...SITE_DEFAULTS, ...settings };
+      s.videos.splice(i, 1);
+      settings.videos = s.videos;
+      renderVideoEditor(s.videos);
+    }
+
+    function addLink(col) {
+      const s = { ...SITE_DEFAULTS, ...settings };
+      const key = `footerCol${col}`;
+      if (!settings[key]) settings[key] = { ...s[key] };
+      settings[key].links = [...(settings[key].links || s[key].links || []), {label:'New Link',href:'#'}];
+      renderLinkEditor(col, settings[key].links);
+    }
+
+    function removeLink(col, i) {
+      const key = `footerCol${col}`;
+      const s = { ...SITE_DEFAULTS, ...settings };
+      if (!settings[key]) settings[key] = { ...s[key] };
+      settings[key].links = [...(settings[key].links || s[key].links || [])];
+      settings[key].links.splice(i, 1);
+      renderLinkEditor(col, settings[key].links);
+    }
+
+    function readLinkEditorCol(col) {
+      const links = [];
+      let i = 0;
+      while (document.getElementById(`col${col}-label-${i}`)) {
+        links.push({
+          label: document.getElementById(`col${col}-label-${i}`).value,
+          href:  document.getElementById(`col${col}-href-${i}`).value,
+        });
+        i++;
+      }
+      return links;
+    }
+
+    function readVideoEditor() {
+      const videos = [];
+      let i = 0;
+      while (document.getElementById(`v-title-${i}`)) {
+        videos.push({
+          title:    document.getElementById(`v-title-${i}`).value,
+          meta:     document.getElementById(`v-meta-${i}`).value,
+          embedUrl: document.getElementById(`v-url-${i}`).value.trim(),
+        });
+        i++;
+      }
+      return videos;
+    }
+
+    async function saveSettings() {
+      const get = id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; };
+      settings.brandName    = get('s-brandName');   settings.pageTitle  = get('s-pageTitle');
+      settings.metaDesc     = get('s-metaDesc');    settings.banner     = get('s-banner');
+      settings.bannerVisible= get('s-bannerVisible') !== 'false';
+      settings.headline1    = get('s-headline1');   settings.headline2  = get('s-headline2');
+      settings.tagline      = get('s-tagline');
+      settings.igSectionVisible = get('s-igVisible') !== 'false';
+      settings.igLabel      = get('s-igLabel');     settings.igTitle    = get('s-igTitle');
+      settings.igHandle     = get('s-igHandle');    settings.igUrl      = get('s-igUrl');
+      settings.igSubtitle   = get('s-igSubtitle'); settings.beholdId   = get('s-beholdId');
+      settings.videoSectionVisible = get('s-videoVisible') !== 'false';
+      settings.videoLabel   = get('s-videoLabel');  settings.videoTitle = get('s-videoTitle');
+      settings.videoSubtitle= get('s-videoSubtitle'); settings.videoMoreUrl = get('s-videoMoreUrl');
+      settings.footerDesc   = get('s-footerDesc');  settings.copyright  = get('s-copyright');
+      settings.footerCol1   = { heading: get('s-col1-heading'), links: readLinkEditorCol(1) };
+      settings.footerCol2   = { heading: get('s-col2-heading'), links: readLinkEditorCol(2) };
+      settings.footerCol3   = { heading: get('s-col3-heading'), links: readLinkEditorCol(3) };
+      settings.videos       = readVideoEditor();
+      try {
+        await sbPatch('settings?id=eq.1', { data: settings });
+        toast('Saved. Refresh the store to see changes.');
+      } catch (err) {
+        console.error(err);
+        toast('Save failed. Check console.');
+      }
+    }
+
+    function changePassword() {
+      const current = document.getElementById('pw-current').value;
+      const newPw   = document.getElementById('pw-new').value;
+      const stored  = localStorage.getItem(KEYS.password) || DEFAULT_PASSWORD;
+      if (current !== stored)  { toast('Current password is wrong.'); return; }
+      if (newPw.length < 6)    { toast('New password must be at least 6 characters.'); return; }
+      localStorage.setItem(KEYS.password, newPw);
+      document.getElementById('pw-current').value = '';
+      document.getElementById('pw-new').value = '';
+      toast('Password updated.');
+    }
+
+    // ── CHART ENGINE ──────────────────────────────────────
+    let currentRevenueMode = '30d';
+    let currentVisitorMode = '30d';
+
+    function barChart(data, opts = {}) {
+      if (!data.length) return '<div class="empty-orders" style="padding:40px 0;">No data for this period.</div>';
+      const W = 900, H = 200, pad = 10, labelH = 24, barGap = 2;
+      const max = Math.max(...data.map(d => d.value), 1);
+      const barW = Math.floor((W - pad * 2) / data.length) - barGap;
+      const chartH = H - labelH - pad;
+
+      const bars = data.map((d, i) => {
+        const bh = Math.max(2, Math.round((d.value / max) * chartH));
+        const x  = pad + i * (barW + barGap);
+        const y  = pad + chartH - bh;
+        const color = opts.highlight && d.highlight ? '#635bff' : '#0a0a0a';
+        return `<g>
+          <rect x="${x}" y="${y}" width="${barW}" height="${bh}" fill="${color}" rx="1">
+            <title>${d.label}: $${d.value.toLocaleString()}</title>
+          </rect>
+          ${d.showLabel ? `<text x="${x + barW/2}" y="${H - 4}" text-anchor="middle" font-size="9" fill="#aaa">${d.label}</text>` : ''}
+        </g>`;
+      }).join('');
+
+      // Y-axis labels
+      const yLabels = [0, 0.25, 0.5, 0.75, 1].map(f => {
+        const val = Math.round(max * f);
+        const y = pad + chartH - Math.round(f * chartH);
+        return `<text x="0" y="${y + 3}" font-size="9" fill="#ccc">$${val >= 1000 ? (val/1000).toFixed(1)+'k' : val}</text>
+                <line x1="${pad}" y1="${y}" x2="${W}" y2="${y}" stroke="#f0ece4" stroke-width="1"/>`;
+      }).join('');
+
+      return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="height:200px;width:100%;">
+        ${yLabels}${bars}
+      </svg>`;
+    }
+
+    function lineChart(data, opts = {}) {
+      if (data.length < 2) return barChart(data, opts);
+      const W = 900, H = 200, pad = 40, labelH = 24;
+      const max = Math.max(...data.map(d => d.value), 1);
+      const chartW = W - pad, chartH = H - labelH - 10;
+      const step = chartW / (data.length - 1);
+
+      const pts = data.map((d, i) => {
+        const x = pad + i * step;
+        const y = 10 + chartH - Math.round((d.value / max) * chartH);
+        return { x, y, ...d };
+      });
+
+      const polyline = pts.map(p => `${p.x},${p.y}`).join(' ');
+      const area = `${pts[0].x},${10 + chartH} ${polyline} ${pts[pts.length-1].x},${10 + chartH}`;
+
+      const dots = pts.map(p => `
+        <circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#0a0a0a">
+          <title>${p.label}: $${p.value.toLocaleString()}</title>
+        </circle>
+        ${p.showLabel ? `<text x="${p.x}" y="${H - 4}" text-anchor="middle" font-size="9" fill="#aaa">${p.label}</text>` : ''}
+      `).join('');
+
+      const yLabels = [0, 0.5, 1].map(f => {
+        const val = Math.round(max * f);
+        const y = 10 + chartH - Math.round(f * chartH);
+        return `<text x="0" y="${y + 3}" font-size="9" fill="#ccc">$${val >= 1000 ? (val/1000).toFixed(1)+'k' : val}</text>
+                <line x1="${pad}" y1="${y}" x2="${W}" y2="${y}" stroke="#f0ece4" stroke-width="1"/>`;
+      }).join('');
+
+      return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" style="height:200px;width:100%;">
+        ${yLabels}
+        <polygon points="${area}" fill="rgba(10,10,10,0.06)"/>
+        <polyline points="${polyline}" fill="none" stroke="#0a0a0a" stroke-width="2.5"/>
+        ${dots}
+      </svg>`;
+    }
+
+    function buildRevenue30d(orders) {
+      const now = new Date();
+      const days = [];
+      for (let i = 29; i >= 0; i--) {
+        const d = new Date(now); d.setDate(now.getDate() - i);
+        const key = d.toDateString();
+        const label = i % 5 === 0 ? `${d.getMonth()+1}/${d.getDate()}` : '';
+        const value = orders.filter(o => new Date(o.ts).toDateString() === key).reduce((s,o) => s + o.amount, 0);
+        days.push({ label: label || `${d.getMonth()+1}/${d.getDate()}`, value, showLabel: i % 5 === 0 });
+      }
+      return days;
+    }
+
+    function buildRevenue12m(orders) {
+      const now = new Date();
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return Array.from({length:12}, (_,i) => {
+        const m = (now.getMonth() - 11 + i + 12) % 12;
+        const y = now.getFullYear() + (now.getMonth() - 11 + i < 0 ? -1 : 0);
+        const value = orders.filter(o => { const d = new Date(o.ts); return d.getMonth()===m && d.getFullYear()===y; }).reduce((s,o)=>s+o.amount,0);
+        return { label: months[m], value, showLabel: true };
+      });
+    }
+
+    function buildRevenueAll(orders) {
+      const byYear = {};
+      orders.forEach(o => { const y = new Date(o.ts).getFullYear(); byYear[y] = (byYear[y]||0) + o.amount; });
+      return Object.entries(byYear).sort().map(([y,v]) => ({ label: y, value: v, showLabel: true }));
+    }
+
+    function buildVisitor30d(visits) {
+      const now = new Date();
+      return Array.from({length:30}, (_,i) => {
+        const d = new Date(now); d.setDate(now.getDate() - (29 - i));
+        const key = d.toDateString();
+        const value = visits.filter(v => new Date(v.ts).toDateString() === key).length;
+        return { label: `${d.getMonth()+1}/${d.getDate()}`, value, showLabel: i % 5 === 0 };
+      });
+    }
+
+    function buildVisitor12m(visits) {
+      const now = new Date();
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return Array.from({length:12}, (_,i) => {
+        const m = (now.getMonth() - 11 + i + 12) % 12;
+        const y = now.getFullYear() + (now.getMonth() - 11 + i < 0 ? -1 : 0);
+        const value = visits.filter(v => { const d = new Date(v.ts); return d.getMonth()===m && d.getFullYear()===y; }).length;
+        return { label: months[m], value, showLabel: true };
+      });
+    }
+
+    function switchRevenueChart(mode, btn) {
+      currentRevenueMode = mode;
+      document.querySelectorAll('#section-dashboard .chart-tabs:first-of-type .chart-tab').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderRevenueChart();
+    }
+
+    function switchVisitorChart(mode, btn) {
+      currentVisitorMode = mode;
+      document.querySelectorAll('#section-dashboard .chart-tabs .chart-tab').forEach(b => {
+        if (b.closest('.chart-card') === document.querySelector('#visitor-chart-wrap')?.closest('.chart-card')) b.classList.remove('active');
+      });
+      if (btn) btn.classList.add('active');
+      renderVisitorChart();
+    }
+
+    function renderRevenueChart() {
+      const orders = JSON.parse(localStorage.getItem('gj_orders') || '[]');
+      const wrap = document.getElementById('revenue-chart-wrap');
+      let data, total;
+      if (currentRevenueMode === '30d') {
+        data = buildRevenue30d(orders);
+        total = data.reduce((s,d)=>s+d.value,0);
+        document.getElementById('chart-total-label').textContent = '$' + total.toLocaleString() + ' — last 30 days';
+        wrap.innerHTML = barChart(data);
+      } else if (currentRevenueMode === '12m') {
+        data = buildRevenue12m(orders);
+        total = data.reduce((s,d)=>s+d.value,0);
+        document.getElementById('chart-total-label').textContent = '$' + total.toLocaleString() + ' — last 12 months';
+        wrap.innerHTML = lineChart(data);
+      } else {
+        data = buildRevenueAll(orders);
+        total = orders.reduce((s,o)=>s+o.amount,0);
+        document.getElementById('chart-total-label').textContent = '$' + total.toLocaleString() + ' — all time';
+        wrap.innerHTML = data.length ? barChart(data) : '<div class="empty-orders" style="padding:40px 0;">No orders yet.</div>';
+      }
+    }
+
+    function renderVisitorChart() {
+      const visits = JSON.parse(localStorage.getItem('gj_visits') || '[]');
+      const wrap = document.getElementById('visitor-chart-wrap');
+      let data;
+      if (currentVisitorMode === '30d') {
+        data = buildVisitor30d(visits);
+        wrap.innerHTML = barChart(data);
+      } else {
+        data = buildVisitor12m(visits);
+        wrap.innerHTML = lineChart(data);
+      }
+    }
+
+    // ── DASHBOARD ─────────────────────────────────────────
+    function renderDashboard() {
+      const orders = JSON.parse(localStorage.getItem('gj_orders') || '[]');
+      const visits = JSON.parse(localStorage.getItem('gj_visits') || '[]');
+      const now = new Date();
+      const todayStr = now.toDateString();
+      const fmt = n => '$' + n.toLocaleString();
+
+      // Revenue metrics
+      const todayOrders = orders.filter(o => new Date(o.ts).toDateString() === todayStr);
+      const monthOrders = orders.filter(o => { const d=new Date(o.ts); return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear(); });
+      const yearOrders  = orders.filter(o => new Date(o.ts).getFullYear()===now.getFullYear());
+
+      const set = (id,v) => { const el=document.getElementById(id); if(el) el.textContent=v; };
+      set('metric-today', fmt(todayOrders.reduce((s,o)=>s+o.amount,0)));
+      set('metric-today-orders', todayOrders.length + ' order' + (todayOrders.length!==1?'s':''));
+      set('metric-month', fmt(monthOrders.reduce((s,o)=>s+o.amount,0)));
+      set('metric-month-orders', monthOrders.length + ' order' + (monthOrders.length!==1?'s':''));
+      set('metric-year', fmt(yearOrders.reduce((s,o)=>s+o.amount,0)));
+      set('metric-year-orders', yearOrders.length + ' order' + (yearOrders.length!==1?'s':''));
+      const allRev = orders.reduce((s,o)=>s+o.amount,0);
+      set('metric-all', fmt(allRev));
+      set('metric-all-orders', orders.length + ' order' + (orders.length!==1?'s':''));
+
+      set('dash-last-updated', 'Last updated ' + now.toLocaleTimeString());
+
+      // Visitor metrics
+      const todayVisits  = visits.filter(v => new Date(v.ts).toDateString()===todayStr).length;
+      const monthVisits  = visits.filter(v => { const d=new Date(v.ts); return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear(); }).length;
+      set('vis-today', todayVisits.toLocaleString());
+      set('vis-month', monthVisits.toLocaleString());
+      set('vis-all', visits.length.toLocaleString());
+
+      // Charts
+      renderRevenueChart();
+      renderVisitorChart();
+
+      // Recent orders
+      const recentEl = document.getElementById('recent-orders-list');
+      if (orders.length === 0) {
+        recentEl.innerHTML = '<div class="empty-orders">No orders yet.</div>';
+      } else {
+        recentEl.innerHTML = [...orders].reverse().slice(0,8).map(o => {
+          const d = new Date(o.ts);
+          return `<div class="order-row">
+            <div><div class="order-name">${o.product}</div>
+            <div class="order-meta">${d.toLocaleDateString()} · ${d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}</div></div>
+            <div class="order-amount">${fmt(o.amount)}</div>
+          </div>`;
+        }).join('');
+      }
+
+      // Top products
+      const counts = {};
+      orders.forEach(o => { counts[o.product] = (counts[o.product]||0)+1; });
+      const topEl = document.getElementById('top-products-list');
+      const sorted = Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+      topEl.innerHTML = sorted.length === 0
+        ? '<div class="empty-orders">No data yet.</div>'
+        : sorted.slice(0,6).map(([name,count]) => `
+            <div class="order-row">
+              <div class="order-name">${name}</div>
+              <div class="order-amount">${count} order${count!==1?'s':''}</div>
+            </div>`).join('');
+
+      // GA status
+      const gaId = localStorage.getItem('gj_ga_id') || '';
+      document.getElementById('ga-id').value = gaId;
+      const gaStatus = document.getElementById('ga-status');
+      const gaNoteEl = document.getElementById('ga-note');
+      if (gaId) {
+        gaStatus.innerHTML = `<div class="ga-connected"><span class="status-dot green"></span>Tracking active — ${gaId}</div>`;
+        if (gaNoteEl) gaNoteEl.style.display = 'none';
+      } else {
+        gaStatus.innerHTML = '';
+        if (gaNoteEl) gaNoteEl.style.display = '';
+      }
+    }
+
+    function saveGaId() {
+      const id = document.getElementById('ga-id').value.trim();
+      if (id && !id.startsWith('G-')) { toast('ID should start with G-'); return; }
+      localStorage.setItem('gj_ga_id', id);
+      renderDashboard();
+      toast(id ? 'Google Analytics enabled.' : 'GA removed.');
+    }
+
+    function clearOrders() {
+      if (!confirm('Clear all order history? This cannot be undone.')) return;
+      localStorage.removeItem('gj_orders');
+      renderDashboard();
+      toast('Order history cleared.');
+    }
+
+    // ── NAV ───────────────────────────────────────────────
+    function showSection(name) {
+      document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.getElementById('section-' + name).classList.add('active');
+      document.getElementById('nav-' + name).classList.add('active');
+      if (name === 'dashboard') renderDashboard();
+    }
+
+    // ── TOAST ─────────────────────────────────────────────
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 3000);
+    }
+
+    // ── ESC TO CLOSE MODAL ────────────────────────────────
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeProductModal();
+    });
+
+    document.getElementById('product-modal-overlay').addEventListener('click', e => {
+      if (e.target === document.getElementById('product-modal-overlay')) closeProductModal();
+    });
+
+    init();
+  </script>
+</body>
+</html>
